@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mendrika F. Jonah – Au-pair</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --dark: #111111;
+      --card: #161616;
+      --border: rgba(255,255,255,0.07);
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: rgba(201,168,76,0.15);
+      --white: #f4f0e8;
+      --muted: #8a8278;
+      --accent: #d4a843;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s, height 0.3s, opacity 0.3s;
+      opacity: 0.5;
+    }
+
+    .cursor.grow { width: 20px; height: 20px; }
+    .cursor-ring.grow { width: 60px; height: 60px; opacity: 0.3; }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.3;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.6rem 4rem;
+      border-bottom: 1px solid transparent;
+      transition: all 0.4s;
+    }
+
+    nav.scrolled {
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--white);
+    }
+
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 3rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      transform-origin: left;
+    }
+
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 4rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(201,168,76,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 50%);
+    }
+
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hero-lines::before,
+    .hero-lines::after {
+      content: '';
+      position: absolute;
+      width: 1px;
+      top: 0; bottom: 0;
+      background: linear-gradient(to bottom, transparent, var(--border), transparent);
+    }
+    .hero-lines::before { left: 33%; }
+    .hero-lines::after { left: 66%; }
+
+    .hero-number {
+      position: absolute;
+      top: 50%;
+      right: 4rem;
+      transform: translateY(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(12rem, 20vw, 22rem);
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(201,168,76,0.1);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 .italic { font-style: italic; color: var(--gold-light); }
+
+    .hero-tagline {
+      font-size: clamp(0.85rem, 1.5vw, 1rem);
+      color: var(--muted);
+      margin-top: 2rem;
+      max-width: 520px;
+      line-height: 1.8;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-bottom {
+      margin-top: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 2.4rem;
+      background: var(--gold);
+      color: var(--black);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.3s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 2rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .hero-scroll {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollAnim 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollAnim {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50% { transform: scaleY(0.3); opacity: 0.3; }
+    }
+
+    /* SECTIONS */
+    section { padding: 7rem 4rem; }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.4;
+    }
+
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 3rem;
+    }
+
+    h2 em { font-style: italic; color: var(--gold-light); }
+
+    /* PROFIL */
+    #profil {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 6rem;
+      align-items: start;
+      border-top: 1px solid var(--border);
+    }
+
+    .profil-sticky {
+      position: sticky;
+      top: 8rem;
+    }
+
+    .profil-photo {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 3/4;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 2rem;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    }
+
+    .profil-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .profil-photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7rem;
+      background: linear-gradient(145deg, #1a1a1a, #222);
+    }
+
+    .profil-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--gold);
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .infos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    .info-item {
+      padding: 0.8rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--gold);
+    }
+
+    .info-item .lbl {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .info-item .val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .profil-text p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .profil-text p strong { color: var(--white); font-weight: 600; }
+
+    /* SPRACHEN */
+    .sprachen-section { margin-top: 3rem; }
+
+    .sprachen-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+
+    .lang-item { margin-bottom: 1.4rem; }
+
+    .lang-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .lang-name { font-weight: 600; color: var(--white); }
+    .lang-pct { color: var(--gold); font-weight: 600; }
+
+    .lang-bar {
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lang-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(to right, var(--gold), var(--gold-light));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .lang-fill.animated { transform: scaleX(1); }
+
+    /* KOMPETENZEN */
+    #kompetenzen {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .komp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .komp-card {
+      background: var(--dark);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .komp-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .komp-card:hover { background: var(--card); }
+    .komp-card:hover::before { transform: scaleX(1); }
+
+    .komp-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .komp-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 0.6rem;
+    }
+
+    .komp-card p {
+      font-size: 0.83rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .komp-num {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      line-height: 1;
+    }
+
+    /* ERFAHRUNGEN */
+    #erfahrungen { border-top: 1px solid var(--border); }
+
+    .timeline { max-width: 780px; margin-top: 1rem; }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 3rem;
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.7s ease;
+    }
+
+    .timeline-item.visible { opacity: 1; transform: translateY(0); }
+
+    .timeline-date-col {
+      text-align: right;
+      padding-top: 0.2rem;
+    }
+
+    .timeline-date {
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin-left: auto;
+      box-shadow: 0 0 12px var(--gold-dim);
+    }
+
+    .timeline-content h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+      line-height: 1.2;
+    }
+
+    .timeline-content p {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    /* INTERESSEN */
+    #interessen {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+    }
+
+    .interessen-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+
+    .interesse-list {
+      margin-top: 1rem;
+    }
+
+    .interesse-item {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.8rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .interesse-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0;
+      background: var(--gold-dim);
+      transition: width 0.4s ease;
+    }
+
+    .interesse-item:hover::before { width: 100%; }
+
+    .interesse-icon { font-size: 1.8rem; position: relative; z-index: 1; flex-shrink: 0; }
+
+    .interesse-info { position: relative; z-index: 1; }
+    .interesse-info .name { font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 0.2rem; }
+    .interesse-info .desc { font-size: 0.8rem; color: var(--muted); }
+
+    /* IT SKILLS */
+    .it-section { margin-top: 1rem; }
+    .it-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+
+    .it-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .it-tag {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .it-tag::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-dim);
+      transform: translateX(-100%);
+      transition: transform 0.3s;
+    }
+
+    .it-tag:hover { color: var(--gold); border-color: var(--gold); }
+    .it-tag:hover::before { transform: translateX(0); }
+
+    .it-tag span { position: relative; z-index: 1; }
+
+    /* AUSBILDUNG */
+    .ausbildung-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-top: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      max-width: 600px;
+      transition: border-color 0.3s;
+    }
+
+    .ausbildung-card:hover { border-color: var(--gold); }
+
+    .ausbildung-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--gold);
+    }
+
+    .ausbildung-info h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+
+    .ausbildung-info p { font-size: 0.82rem; color: var(--muted); }
+
+    .ausbildung-year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--gold);
+      opacity: 0.6;
+    }
+
+    /* KONTAKT */
+    #kontakt {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 8rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #kontakt::before {
+      content: 'Kontakt';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(8rem, 18vw, 18rem);
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(201,168,76,0.05);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #kontakt h2 { margin-bottom: 1rem; }
+
+    #kontakt .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto 4rem;
+      line-height: 1.8;
+    }
+
+    .kontakt-cards {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .k-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.4rem 2.2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--white);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .k-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-dim);
+      transform: translateY(100%);
+      transition: transform 0.3s;
+    }
+
+    .k-card:hover { border-color: var(--gold); color: var(--gold); }
+    .k-card:hover::before { transform: translateY(0); }
+
+    .k-card .icon { font-size: 1.4rem; position: relative; z-index: 1; }
+    .k-card .text { position: relative; z-index: 1; }
+
+    /* FOOTER */
+    footer {
+      padding: 2rem 4rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* REVEAL ANIMATIONS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: none; }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--gold), var(--gold-light));
+      z-index: 999;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 0.1s;
+    }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 0 1.5rem 4rem; }
+      section { padding: 4rem 1.5rem; }
+      #profil { grid-template-columns: 1fr; gap: 3rem; }
+      .profil-sticky { position: static; }
+      .komp-grid { grid-template-columns: 1fr; }
+      .timeline-item { grid-template-columns: 1fr; gap: 0.5rem; }
+      .timeline-date-col { text-align: left; display: flex; align-items: center; gap: 1rem; }
+      .timeline-dot { margin-left: 0; }
+      .interessen-wrap { grid-template-columns: 1fr; gap: 3rem; }
+      .infos-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-logo">Mendrika <span>F. Jonah</span></div>
+    <ul class="nav-links">
+      <li><a href="#profil">Profil</a></li>
+      <li><a href="#kompetenzen">Kompetenzen</a></li>
+      <li><a href="#erfahrungen">Erfahrungen</a></li>
+      <li><a href="#interessen">Interessen</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-number">MJ</div>
+
+    <div class="hero-eyebrow">Au-pair aus Madagaskar · Verfügbar 2025</div>
+
+    <h1>
+      Mendrika<br>
+      <span class="italic">F. Jonah</span>
+    </h1>
+
+    <p class="hero-tagline">
+      Verantwortungsbewusst, ruhig und leidenschaftlich — ich möchte als Au-pair in Deutschland 
+      einen echten kulturellen Austausch erleben und einer Gastfamilie mit Freude zur Seite stehen.
+    </p>
+
+    <div class="hero-bottom">
+      <a href="#kontakt" class="btn-gold">Kontakt aufnehmen →</a>
+      <a href="#profil" class="btn-outline">Mehr erfahren</a>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        Scroll
+      </div>
+    </div>
+  </header>
+
+  <!-- PROFIL -->
+  <section id="profil">
+    <div class="profil-sticky">
+      <div class="profil-photo">
+        <div class="profil-photo-placeholder"><img src="./Gemini_Generated_Image_kix78gkix78gkix7.png"></div>
+      </div>
+      <div class="infos-grid">
+        <div class="info-item"><div class="lbl">Name</div><div class="val">Mendrika F. Jonah</div></div>
+        <div class="info-item"><div class="lbl">Herkunft</div><div class="val">Madagaskar</div></div>
+        <div class="info-item"><div class="lbl">Ausbildung</div><div class="val">Abitur 2024</div></div>
+        <div class="info-item"><div class="lbl">Führerschein</div><div class="val">Vorhanden ✓</div></div>
+      </div>
+    </div>
+
+    <div class="profil-text">
+      <div class="section-label">Wer bin ich?</div>
+      <h2>Profil &amp; <em>Persönlichkeit</em></h2>
+
+      <p>
+        Ich bin ein <strong>verantwortungsbewusster, ruhiger und disziplinierter</strong> junger Mann 
+        mit viel familiärer Erfahrung im Umgang mit Kindern. Als großer Bruder habe ich gelernt, 
+        reale Situationen zu meistern, Kinder zu betreuen und eine sichere, gesunde und positive 
+        Umgebung zu schaffen.
+      </p>
+      <p>
+        Ich möchte gerne als Au-pair arbeiten, um einen echten <strong>kulturellen Austausch</strong> 
+        zu erleben und mich gut in eine Gastfamilie zu integrieren. Die deutsche Sprache und Kultur 
+        faszinieren mich, und ich bin motiviert, mein Deutsch schnell zu verbessern.
+      </p>
+      <p>
+        Neben meiner Arbeit mit Kindern bringe ich auch <strong>technische Kenntnisse</strong> mit — 
+        von React.js über Python bis hin zu KI-Tools — was zeigt, dass ich lernfreudig und 
+        vielseitig aufgestellt bin.
+      </p>
+
+      <div class="sprachen-section">
+        <div class="sprachen-title">Sprachen</div>
+        <div class="lang-item">
+          <div class="lang-header"><span class="lang-name">Malagasy</span><span class="lang-pct">100%</span></div>
+          <div class="lang-bar"><div class="lang-fill" data-width="100"></div></div>
+        </div>
+        <div class="lang-item">
+          <div class="lang-header"><span class="lang-name">Französisch</span><span class="lang-pct">90%</span></div>
+          <div class="lang-bar"><div class="lang-fill" data-width="90"></div></div>
+        </div>
+        <div class="lang-item">
+          <div class="lang-header"><span class="lang-name">Deutsch</span><span class="lang-pct">25% · In Entwicklung 🌱</span></div>
+          <div class="lang-bar"><div class="lang-fill" data-width="25"></div></div>
+        </div>
+      </div>
+
+      <div class="ausbildung-card reveal">
+        <div class="ausbildung-info">
+          <h3>Abitur (Baccalauréat)</h3>
+          <p>Allgemeine Hochschulreife · Madagaskar</p>
+        </div>
+        <div class="ausbildung-year">2024</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KOMPETENZEN -->
+  <section id="kompetenzen">
+    <div class="section-label">Was ich mitbringe</div>
+    <h2>Kern&shy;<em>kompetenzen</em></h2>
+    <div class="komp-grid">
+      <div class="komp-card reveal reveal-delay-1">
+        <div class="komp-num">01</div>
+        <span class="komp-icon">🧒</span>
+        <h3>Kinderbetreuung</h3>
+        <p>Erfahrener Umgang mit Kindern verschiedener Altersgruppen. Fürsorglich, geduldig und zuverlässig.</p>
+      </div>
+      <div class="komp-card reveal reveal-delay-2">
+        <div class="komp-num">02</div>
+        <span class="komp-icon">📚</span>
+        <h3>Pädagogische Hilfe</h3>
+        <p>Unterstützung bei Hausaufgaben und schulischen Aktivitäten. Motivierende Lernbegleitung.</p>
+      </div>
+      <div class="komp-card reveal reveal-delay-3">
+        <div class="komp-num">03</div>
+        <span class="komp-icon">🧠</span>
+        <h3>Emotionale Stabilität</h3>
+        <p>Ruhige, ausgleichende Persönlichkeit — ich schaffe ein sicheres und entspanntes Umfeld.</p>
+      </div>
+      <div class="komp-card reveal reveal-delay-1">
+        <div class="komp-num">04</div>
+        <span class="komp-icon">🎨</span>
+        <h3>Kreativität</h3>
+        <p>Ideenreich bei Spielen, Aktivitäten und kreativen Projekten für Kinder jeden Alters.</p>
+      </div>
+      <div class="komp-card reveal reveal-delay-2">
+        <div class="komp-num">05</div>
+        <span class="komp-icon">⚡</span>
+        <h3>Disziplin</h3>
+        <p>Strukturiert und verlässlich — ich halte Routinen ein und gebe Kindern Sicherheit.</p>
+      </div>
+      <div class="komp-card reveal reveal-delay-3">
+        <div class="komp-num">06</div>
+        <span class="komp-icon">🌿</span>
+        <h3>Gesunder Lebensstil</h3>
+        <p>Aktiv, sportlich und gesundheitsbewusst — gutes Vorbild für die Kinder der Familie.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ERFAHRUNGEN -->
+  <section id="erfahrungen">
+    <div class="section-label">Mein Werdegang</div>
+    <h2>Erfahrungen <em>mit Kindern</em></h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <span class="timeline-date">Jan. 2026</span>
+          <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-content">
+          <h3>Familienausflug – Aktivitäten im Freien</h3>
+          <p>Ich war für die Koordination meiner Brüder und Cousins bei einem Freundschaftsspiel verantwortlich. Ich organisierte die Aktivitäten, sorgte für Sicherheit und eine gute Stimmung in der Gruppe.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <span class="timeline-date">Aug. 2025</span>
+          <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-content">
+          <h3>Familienurlaub – Beaufsichtigung am Strand</h3>
+          <p>Ich übernahm die Aufsicht der Kinder am Strand. Diese Erfahrung stärkte meine Aufmerksamkeit, mein Verantwortungsbewusstsein und meine Fähigkeit, Risiken einzuschätzen und schnell zu reagieren.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <span class="timeline-date">Sep. 2025</span>
+          <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-content">
+          <h3>Administrative Verantwortung in der Familie</h3>
+          <p>Ich war für die Wiedereinschreibung meiner Brüder in ihre jeweiligen Schulen zuständig und lernte dabei den Umgang mit administrativen Abläufen und organisatorischer Verantwortung.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date-col">
+          <span class="timeline-date">Laufend</span>
+          <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-content">
+          <h3>Großer Bruder – Tägliche Betreuung</h3>
+          <p>Als ältester Bruder übernehme ich seit Jahren Verantwortung für meine jüngeren Geschwister. Ich begleite sie im Alltag, bei den Hausaufgaben und bei Freizeitaktivitäten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERESSEN & IT -->
+  <section id="interessen">
+    <div class="interessen-wrap">
+      <div>
+        <div class="section-label">Leidenschaften</div>
+        <h2><em>Interessen</em></h2>
+        <div class="interesse-list">
+          <div class="interesse-item reveal">
+            <div class="interesse-icon">⚽</div>
+            <div class="interesse-info">
+              <div class="name">Fußball &amp; Sport</div>
+              <div class="desc">Aktiv, teamfähig und sportbegeistert</div>
+            </div>
+          </div>
+          <div class="interesse-item reveal reveal-delay-1">
+            <div class="interesse-icon">🎬</div>
+            <div class="interesse-info">
+              <div class="name">Kino &amp; Film</div>
+              <div class="desc">Filmanalyse, Storytelling, Kreativität</div>
+            </div>
+          </div>
+          <div class="interesse-item reveal reveal-delay-2">
+            <div class="interesse-icon">🌱</div>
+            <div class="interesse-info">
+              <div class="name">Persönliche Entwicklung</div>
+              <div class="desc">Selbstverbesserung, Disziplin, Wachstum</div>
+            </div>
+          </div>
+          <div class="interesse-item reveal reveal-delay-3">
+            <div class="interesse-icon">💻</div>
+            <div class="interesse-info">
+              <div class="name">Technologie &amp; Programmierung</div>
+              <div class="desc">Web-Entwicklung, KI-Tools, Innovation</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Technische Kenntnisse</div>
+        <h2>IT <em>&amp; Tools</em></h2>
+        <div class="it-section reveal">
+          <div class="it-title">Frameworks &amp; Sprachen</div>
+          <div class="it-tags">
+            <div class="it-tag"><span>React.js</span></div>
+            <div class="it-tag"><span>Node.js</span></div>
+            <div class="it-tag"><span>Python</span></div>
+            <div class="it-tag"><span>KI-Modelle</span></div>
+            <div class="it-tag"><span>No-Code Tools</span></div>
+            <div class="it-tag"><span>HTML / CSS</span></div>
+            <div class="it-tag"><span>JavaScript</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 3rem; padding: 2.5rem; background: var(--card); border: 1px solid var(--border); border-left: 2px solid var(--gold);" class="reveal">
+          <div style="font-size: 0.7rem; letter-spacing:0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;">Ein Wort von mir</div>
+          <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 300; line-height: 1.6; color: var(--white); font-style: italic;">
+            „Ich bringe nicht nur Hände mit, um zu helfen — sondern ein Herz, das wirklich für Kinder und Familie brennt."
+          </p>
+          <div style="margin-top: 1rem; font-size: 0.78rem; color: var(--muted);">— Mendrika F. Jonah</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section id="kontakt">
+    <div class="section-label">Schreiben Sie mir</div>
+    <h2>Kontakt <em>aufnehmen</em></h2>
+    <p class="subtitle">
+      Ich freue mich sehr, von Ihnen zu hören! Ich antworte schnell 
+      und bin offen für jede Frage.
+    </p>
+    <div class="kontakt-cards">
+      <a href="mailto:fahasoavanamendrikajonah@gmail.com" class="k-card">
+        <span class="icon">📧</span>
+        <div class="text">fahasoavanamendrikajonah@gmail.com</div>
+      </a>
+      <a href="tel:+261387313415" class="k-card">
+        <span class="icon">📞</span>
+        <div class="text">+261 38 73 134 15</div>
+      </a>
+      <a href="#" class="k-card">
+        <span class="icon">💬</span>
+        <div class="text">WhatsApp</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 Mendrika F. Jonah · Au-pair aus Madagaskar</span>
+    <span>Lot II G 22 CA · Madagaskar</span>
+  </footer>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    document.querySelectorAll('a, button, .komp-card, .interesse-item').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.classList.add('grow'); ring.classList.add('grow'); });
+      el.addEventListener('mouseleave', () => { cursor.classList.remove('grow'); ring.classList.remove('grow'); });
+    });
+
+    // NAV SCROLL
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // PROGRESS BAR
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+      progressBar.style.transform = `scaleX(${pct})`;
+    });
+
+    // REVEAL ON SCROLL
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal, .timeline-item').forEach(el => observer.observe(el));
+
+    // LANGUAGE BARS
+    const langObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.lang-fill').forEach(fill => {
+            const w = fill.dataset.width;
+            fill.style.transform = `scaleX(${w / 100})`;
+            fill.classList.add('animated');
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+
+    const langSection = document.querySelector('#profil');
+    if (langSection) langObserver.observe(langSection);
+
+    // SMOOTH ACTIVE NAV
+    const sections = document.querySelectorAll('section[id], header');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const sectionObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => link.classList.remove('active'));
+          const active = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
+          if (active) active.style.color = 'var(--gold)';
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => sectionObs.observe(s));
+
+    // HERO PARALLAX
+    window.addEventListener('scroll', () => {
+      const hero = document.querySelector('.hero-number');
+      if (hero) hero.style.transform = `translateY(${window.scrollY * 0.15}px)`;
+    });
+  </script>
+</body>
+</html>
